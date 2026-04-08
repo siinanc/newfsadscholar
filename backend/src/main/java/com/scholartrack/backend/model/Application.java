@@ -30,7 +30,8 @@ public class Application implements Serializable {
     @Column(nullable = false)
     private String status = "pending";
 
-    private String cast;
+    @Column(name = "caste")
+    private String caste;
     private String schoolName;
     
     @Column(columnDefinition = "TEXT")
@@ -65,8 +66,8 @@ public class Application implements Serializable {
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
     
-    public String getCast() { return cast; }
-    public void setCast(String cast) { this.cast = cast; }
+    public String getCaste() { return caste; }
+    public void setCaste(String caste) { this.caste = caste; }
     
     public String getSchoolName() { return schoolName; }
     public void setSchoolName(String schoolName) { this.schoolName = schoolName; }
