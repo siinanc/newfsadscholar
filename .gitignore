@@ -21,3 +21,19 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/resources/*.jar
+!**/src/test/resources/*.jar
+
+# database
+scholarshipdb.*
+*.mv.db
+*.trace.db
+
+# log
+build_output.log
+build_output_utf8.log
+startup.log
