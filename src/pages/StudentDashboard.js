@@ -53,7 +53,7 @@ function StudentDashboard({ user, onLogout }) {
         .then(data => setApplications(Array.isArray(data) ? data : []))
         .catch(err => setApplications([]));
     }
-  }, [user]);
+  }, [user, addToast]);
 
   React.useEffect(() => {
     if (currentUser) {

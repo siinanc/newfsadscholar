@@ -40,7 +40,7 @@ function AdminDashboard({ user, onLogout }) {
          console.error(err);
          setApplications([]);
       });
-  }, []);
+  }, [addToast]);
 
   const handleStatusChange = (appId, newStatus) => {
     fetch(`${API_BASE_URL}/api/applications/${appId}/status`, {

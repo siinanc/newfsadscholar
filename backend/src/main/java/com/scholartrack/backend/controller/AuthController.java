@@ -12,7 +12,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:3001"})
+
 public class AuthController {
 
     @Autowired
@@ -47,7 +47,7 @@ public class AuthController {
         return ResponseEntity.ok(user);
     }
 
-    @CrossOrigin(origins = {"http://localhost:3000", "http://localhost:3001"})
+    
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody User loginReq) {
         Optional<User> userOpt = userRepository.findByEmail(loginReq.getEmail())
@@ -75,7 +75,7 @@ public class AuthController {
         }
     }
 
-    @CrossOrigin(origins = {"http://localhost:3000", "http://localhost:3001"})
+    
     @PostMapping("/verify-otp")
     public ResponseEntity<?> verifyOtp(@RequestBody java.util.Map<String, String> req) {
         String email = req.get("email");

@@ -10,7 +10,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/scholarships")
-@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:3001"})
+
 public class ScholarshipController {
 
     @Autowired

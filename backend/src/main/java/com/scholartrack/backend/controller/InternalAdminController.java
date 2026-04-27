@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/internal-setup")
-@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:3001"})
+
 public class InternalAdminController {
 
     @Autowired private UserRepository userRepository;
