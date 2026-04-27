@@ -12,11 +12,14 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "http://localhost:3001")
+@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:3001"})
 public class AuthController {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private com.scholartrack.backend.service.EmailService emailService;
 
     private String hashPassword(String password) {
         try {
@@ -52,11 +55,50 @@ public class AuthController {
         
         if (userOpt.isPresent()) {
             User u = userOpt.get();
-            u.setPassword(null);
-            return ResponseEntity.ok(u);
+            // Generate OTP
+            String otp = String.format("%06d", new java.util.Random().nextInt(999999));
+            u.setOtp(otp);
+            u.setOtpExpiry(java.time.LocalDateTime.now().plusMinutes(5));
+            userRepository.save(u);
+            
+            // Send OTP via Email
+            emailService.sendOtpEmail(u.getEmail(), otp);
+            
+            System.out.println("📨 OTP for " + u.getEmail() + " is: " + otp);
+            
+            java.util.Map<String, String> response = new java.util.HashMap<>();
+            response.put("status", "REQUIRES_OTP");
+            response.put("message", "OTP sent to registered email (For demo: Check backend logs)");
+            return ResponseEntity.ok(response);
         } else {
             return ResponseEntity.status(401).body("Error: Invalid email or password");
         }
+    }
+
+    @CrossOrigin(origins = {"http://localhost:3000", "http://localhost:3001"})
+    @PostMapping("/verify-otp")
+    public ResponseEntity<?> verifyOtp(@RequestBody java.util.Map<String, String> req) {
+        String email = req.get("email");
+        String otp = req.get("otp");
+
+        Optional<User> userOpt = userRepository.findByEmail(email);
+        if (userOpt.isPresent()) {
+            User u = userOpt.get();
+            if (u.getOtp() != null && u.getOtp().equals(otp) && 
+                u.getOtpExpiry() != null && u.getOtpExpiry().isAfter(java.time.LocalDateTime.now())) {
+                
+                // Success - Clear OTP and return user
+                u.setOtp(null);
+                u.setOtpExpiry(null);
+                userRepository.save(u);
+                
+                u.setPassword(null);
+                return ResponseEntity.ok(u);
+            } else {
+                return ResponseEntity.status(401).body("Error: Invalid or expired OTP");
+            }
+        }
+        return ResponseEntity.status(404).body("Error: User not found");
     }
 
     @PutMapping("/profile/{id}")

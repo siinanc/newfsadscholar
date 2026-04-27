@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ToastContainer, useToast } from '../components/Toast';
+import API_BASE_URL from '../config';
 import './StudentDashboard.css';   // shared dashboard styles
 
 // removed static INITIAL_SCHOLARSHIPS
@@ -24,7 +25,7 @@ function AdminDashboard({ user, onLogout }) {
   const { toasts, addToast, dismissToast } = useToast();
 
   React.useEffect(() => {
-    fetch('http://localhost:8080/api/scholarships')
+    fetch(`${API_BASE_URL}/api/scholarships`)
       .then(res => res.json())
       .then(data => setScholarships(data))
       .catch(err => {
@@ -32,7 +33,7 @@ function AdminDashboard({ user, onLogout }) {
         addToast('Error loading scholarships from DB', 'error');
       });
 
-    fetch('http://localhost:8080/api/applications')
+    fetch(`${API_BASE_URL}/api/applications`)
       .then(res => res.json())
       .then(data => setApplications(Array.isArray(data) ? data : []))
       .catch(err => {
@@ -42,7 +43,7 @@ function AdminDashboard({ user, onLogout }) {
   }, []);
 
   const handleStatusChange = (appId, newStatus) => {
-    fetch(`http://localhost:8080/api/applications/${appId}/status`, {
+    fetch(`${API_BASE_URL}/api/applications/${appId}/status`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status: newStatus })
@@ -63,8 +64,8 @@ function AdminDashboard({ user, onLogout }) {
     const s = { ...newScholarship, amount: parseInt(newScholarship.amount) };
     
     const url = editingId 
-      ? `http://localhost:8080/api/scholarships/${editingId}`
-      : 'http://localhost:8080/api/scholarships';
+      ? `${API_BASE_URL}/api/scholarships/${editingId}`
+      : `${API_BASE_URL}/api/scholarships`;
     
     const method = editingId ? 'PUT' : 'POST';
 
@@ -103,7 +104,7 @@ function AdminDashboard({ user, onLogout }) {
   };
 
   const deleteScholarship = (id) => {
-    fetch(`http://localhost:8080/api/scholarships/${id}`, { method: 'DELETE' })
+    fetch(`${API_BASE_URL}/api/scholarships/${id}`, { method: 'DELETE' })
       .then(res => {
         if(res.ok) {
           const s = scholarships.find(x => x.id === id);
@@ -427,7 +428,7 @@ function AdminDashboard({ user, onLogout }) {
                     <h3 style={{ borderBottom: '1px solid #eee', paddingBottom: '0.5rem' }}>Personal Info</h3>
                     <p><strong>Name:</strong> {selectedApp.studentName}</p>
                     <p><strong>Email:</strong> {selectedApp.email}</p>
-                    <p><strong>Caste:</strong> {selectedApp.cast}</p>
+                    <p><strong>Caste:</strong> {selectedApp.caste}</p>
                     <p><strong>Address:</strong> {selectedApp.address}</p>
                     
                     <h3 style={{ borderBottom: '1px solid #eee', paddingBottom: '0.5rem', marginTop: '1.5rem' }}>Education & Bank</h3>

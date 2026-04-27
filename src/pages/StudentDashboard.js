@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ToastContainer, useToast } from '../components/Toast';
+import API_BASE_URL from '../config';
 import './StudentDashboard.css';
 
 // removed static AVAILABLE_SCHOLARSHIPS
@@ -40,14 +41,14 @@ function StudentDashboard({ user, onLogout }) {
     // Current user local state update
     setCurrentUser(user);
 
-    fetch('http://localhost:8080/api/scholarships')
+    fetch(`${API_BASE_URL}/api/scholarships`)
       .then(res => res.json())
       .then(data => setAvailableScholarships(data))
       .catch(err => console.error('Error fetching scholarships:', err));
 
     const email = user?.email || '';
     if (email) {
-      fetch(`http://localhost:8080/api/applications/student?email=${encodeURIComponent(email)}`)
+      fetch(`${API_BASE_URL}/api/applications/student?email=${encodeURIComponent(email)}`)
         .then(res => res.json())
         .then(data => setApplications(Array.isArray(data) ? data : []))
         .catch(err => setApplications([]));
@@ -89,11 +90,12 @@ function StudentDashboard({ user, onLogout }) {
       cgpa: currentUser.cgpa,
       schoolName: currentUser.schoolName,
       address: currentUser.address,
-      cast: currentUser.caste,
-      bankAccountNumber: currentUser.bankAccountNumber
+      caste: currentUser.caste,
+      bankAccountNumber: currentUser.bankAccountNumber,
+      idProofBase64: currentUser.idProofBase64
     };
 
-    fetch('http://localhost:8080/api/applications', {
+    fetch(`${API_BASE_URL}/api/applications`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(newApp)
@@ -114,7 +116,7 @@ function StudentDashboard({ user, onLogout }) {
     e.preventDefault();
     setFormLoading(true);
 
-    fetch(`http://localhost:8080/api/auth/profile/${currentUser.id}`, {
+    fetch(`${API_BASE_URL}/api/auth/profile/${currentUser.id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(formData)

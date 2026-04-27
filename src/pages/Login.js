@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import API_BASE_URL from '../config';
 import './Auth.css';
 
 function Login({ onLogin }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [otp, setOtp] = useState('');
+  const [isOtpStep, setIsOtpStep] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
@@ -23,10 +26,46 @@ function Login({ onLogin }) {
       password
     };
 
-    fetch('http://localhost:8080/api/auth/login', {
+    fetch(`${API_BASE_URL}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(loginData)
+    })
+    .then(async (res) => {
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(text);
+      }
+      return res.json();
+    })
+    .then(data => {
+      if (data.status === 'REQUIRES_OTP') {
+        setIsOtpStep(true);
+        setError('');
+      } else {
+        localStorage.setItem('user', JSON.stringify(data));
+        onLogin(data);
+        navigate(data.role === 'admin' ? '/admin' : '/student');
+      }
+    })
+    .catch(err => {
+      setError(err.message || 'Login failed.');
+    });
+  };
+
+  const handleOtpSubmit = (e) => {
+    e.preventDefault();
+    setError('');
+
+    if (!otp) {
+      setError('Please enter the OTP.');
+      return;
+    }
+
+    fetch(`${API_BASE_URL}/api/auth/verify-otp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, otp })
     })
     .then(async (res) => {
       if (!res.ok) {
@@ -41,7 +80,7 @@ function Login({ onLogin }) {
       navigate(data.role === 'admin' ? '/admin' : '/student');
     })
     .catch(err => {
-      setError(err.message || 'Login failed.');
+      setError(err.message || 'OTP verification failed.');
     });
   };
 
@@ -102,49 +141,92 @@ function Login({ onLogin }) {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="auth-form">
-            <div className="form-group">
-              <label htmlFor="login-email">Email address</label>
-              <div className="input-wrapper">
-                <span className="input-icon">✉</span>
-                <input
-                  id="login-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                />
+          {!isOtpStep ? (
+            <form onSubmit={handleSubmit} className="auth-form">
+              <div className="form-group">
+                <label htmlFor="login-email">Email address</label>
+                <div className="input-wrapper">
+                  <span className="input-icon">✉</span>
+                  <input
+                    id="login-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                  />
+                </div>
               </div>
-            </div>
 
-            <div className="form-group">
-              <label htmlFor="login-password">Password</label>
-              <div className="input-wrapper">
-                <span className="input-icon">🔒</span>
-                <input
-                  id="login-password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
-                />
-                <button
-                  type="button"
-                  className="password-toggle"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label="Toggle password visibility"
-                >
-                  {showPassword ? '🙈' : '👁'}
-                </button>
+              <div className="form-group">
+                <label htmlFor="login-password">Password</label>
+                <div className="input-wrapper">
+                  <span className="input-icon">🔒</span>
+                  <input
+                    id="login-password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                  />
+                  <button
+                    type="button"
+                    className="password-toggle"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label="Toggle password visibility"
+                  >
+                    {showPassword ? '🙈' : '👁'}
+                  </button>
+                </div>
               </div>
-            </div>
 
-            {/* Role selector removed */}
+              <button type="submit" className="auth-submit-btn" id="login-submit">
+                Sign In
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleOtpSubmit} className="auth-form animate-fade-in">
+              <div className="form-group">
+                <label htmlFor="login-otp" style={{ display: 'block', marginBottom: '0.5rem', textAlign: 'center', fontWeight: '600' }}>
+                  Enter 6-Digit Verification Code
+                </label>
+                <div className="input-wrapper" style={{ justifyContent: 'center' }}>
+                  <input
+                    id="login-otp"
+                    type="text"
+                    maxLength="6"
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+                    placeholder="· · · · · ·"
+                    style={{ 
+                      textAlign: 'center', 
+                      fontSize: '1.5rem', 
+                      letterSpacing: '0.5rem',
+                      fontWeight: 'bold',
+                      padding: '1rem'
+                    }}
+                    autoFocus
+                  />
+                </div>
+                <p style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)', textAlign: 'center', marginTop: '1rem' }}>
+                  A verification code has been sent to your email.<br/>
+                  (Check backend logs for the code)
+                </p>
+              </div>
 
-            <button type="submit" className="auth-submit-btn" id="login-submit">
-              Sign In
-            </button>
-          </form>
+              <button type="submit" className="auth-submit-btn" id="otp-submit">
+                Verify & Sign In
+              </button>
+              
+              <button 
+                type="button" 
+                className="auth-link" 
+                style={{ background: 'none', border: 'none', width: '100%', marginTop: '0.5rem', cursor: 'pointer' }}
+                onClick={() => setIsOtpStep(false)}
+              >
+                Back to credentials
+              </button>
+            </form>
+          )}
 
           <div className="demo-section">
             <p className="demo-label">Quick Demo Access</p>

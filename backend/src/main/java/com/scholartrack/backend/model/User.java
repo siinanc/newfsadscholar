@@ -35,6 +35,9 @@ public class User implements Serializable {
     @Column(columnDefinition = "LONGTEXT")
     private String idProofBase64;
 
+    private String otp;
+    private java.time.LocalDateTime otpExpiry;
+
     public User() {}
 
     public User(Long id, String name, String email, String password, String role, String caste, String schoolName, String address, Double cgpa, String bankAccountNumber, String idProofBase64) {
@@ -83,4 +86,10 @@ public class User implements Serializable {
     
     public String getIdProofBase64() { return idProofBase64; }
     public void setIdProofBase64(String idProofBase64) { this.idProofBase64 = idProofBase64; }
+
+    public String getOtp() { return otp; }
+    public void setOtp(String otp) { this.otp = otp; }
+
+    public java.time.LocalDateTime getOtpExpiry() { return otpExpiry; }
+    public void setOtpExpiry(java.time.LocalDateTime otpExpiry) { this.otpExpiry = otpExpiry; }
 }
