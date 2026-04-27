@@ -1,0 +1,32 @@
+services:
+  # Backend Web Service
+  - type: web
+    name: scholarship-backend
+    env: java
+    region: ohio
+    plan: free
+    rootDir: backend
+    buildCommand: "./mvnw clean install -DskipTests"
+    startCommand: "java -jar target/backend.jar --spring.profiles.active=prod"
+    envVars:
+      - key: SPRING_MAIL_USERNAME
+        sync: false # Set in Render Dashboard
+      - key: SPRING_MAIL_PASSWORD
+        sync: false # Set in Render Dashboard
+      - key: PORT
+        value: 8080
+
+  # Frontend Static Site
+  - type: static
+    name: scholarship-frontend
+    env: static
+    region: ohio
+    plan: free
+    buildCommand: "npm run build"
+    staticPublishDir: "build"
+    envVars:
+      - key: REACT_APP_API_URL
+        fromService:
+          type: web
+          name: scholarship-backend
+          property: host
