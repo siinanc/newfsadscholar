@@ -38,9 +38,6 @@ function StudentDashboard({ user, onLogout }) {
   const { toasts, addToast, dismissToast } = useToast();
 
   React.useEffect(() => {
-    // Current user local state update
-    setCurrentUser(user);
-
     fetch(`${API_BASE_URL}/api/scholarships`)
       .then(res => res.json())
       .then(data => setAvailableScholarships(data))
@@ -53,7 +50,7 @@ function StudentDashboard({ user, onLogout }) {
         .then(data => setApplications(Array.isArray(data) ? data : []))
         .catch(err => setApplications([]));
     }
-  }, [user, addToast]);
+  }, [user]);
 
   React.useEffect(() => {
     if (currentUser) {
@@ -124,6 +121,7 @@ function StudentDashboard({ user, onLogout }) {
     .then(res => res.json())
     .then(updated => {
       setCurrentUser(updated);
+      localStorage.setItem('user', JSON.stringify(updated));
       addToast("Profile updated successfully! Now you can apply for scholarships.", "success");
     })
     .catch(err => addToast("Failed to update profile", "error"))
